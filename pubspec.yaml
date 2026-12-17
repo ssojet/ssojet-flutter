@@ -1,0 +1,41 @@
+name: ssojet_flutter
+description: >-
+  SSOJet sign-in for Flutter apps on iOS and Android. OAuth 2.0 with PKCE in
+  the system browser, ID tokens verified on the device, tokens in the
+  Keychain and Keystore.
+version: 0.1.0
+homepage: https://ssojet.com
+repository: https://github.com/ssojet/ssojet-flutter
+issue_tracker: https://github.com/ssojet/ssojet-flutter/issues
+documentation: https://github.com/ssojet/ssojet-flutter#readme
+topics:
+  - authentication
+  - oauth
+  - openid-connect
+  - sso
+  - security
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+# Sign-in uses the system browser and the platform keystore, which this
+# package supports on iOS and Android only.
+platforms:
+  android:
+  ios:
+
+dependencies:
+  crypto: ^3.0.6
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  flutter_web_auth_2: ^6.1.0
+  http: ^1.5.0
+  meta: ^1.16.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  pointycastle: ^4.0.0
+  very_good_analysis: ^11.0.0
