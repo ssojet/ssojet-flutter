@@ -1,0 +1,74 @@
+name: Release
+
+# Publishes ssojet_flutter to pub.dev when a v* tag is pushed, using pub.dev
+# automated publishing (GitHub OIDC). No credentials are stored. pub.dev only
+# accepts this after the first version has been uploaded by hand and automated
+# publishing has been enabled on the package's Admin page. See RELEASING.md.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Verify and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tag matches pubspec.yaml version
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$REF_TYPE" != "tag" ]; then
+            echo "::error::Run this workflow from a v* tag, not a branch."
+            exit 1
+          fi
+          tag="${REF_NAME#v}"
+          pkg=$(sed -n 's/^version: *//p' pubspec.yaml)
+          echo "tag=$tag package=$pkg"
+          if [ "$tag" != "$pkg" ]; then
+            echo "::error::Tag $REF_NAME does not match pubspec.yaml version $pkg"
+            exit 1
+          fi
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --fatal-infos --fatal-warnings
+      - run: flutter test
+      - run: dart pub publish --dry-run
+
+  publish:
+    name: Publish to pub.dev
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: pub-dev
+      url: https://pub.dev/packages/ssojet_flutter
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # setup-dart exchanges the GitHub OIDC token for a pub.dev token; the
+      # Flutter SDK installed next publishes with it.
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart pub publish --force
