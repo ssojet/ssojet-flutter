@@ -1,0 +1,18 @@
+name: ssojet_flutter_example
+description: A minimal app that signs in with SSOJet.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+  ssojet_flutter:
+    path: ../
+
+dev_dependencies:
+  very_good_analysis: ^11.0.0
